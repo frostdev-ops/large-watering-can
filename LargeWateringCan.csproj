@@ -1,0 +1,27 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.14">
+  <!-- Large Watering Can: a watering can that holds 1,000 charges (the game's holds 100) and fills 4x as fast, crafted at the
+       Blacksmith, with /watercan fill and auto-refill. Built from Kiln's item blocks (ItemKind.WateringCan, Holds, Flow) and
+       Items.Fuel (water writes): Kiln 0.2.0-dev.14 or later.
+         dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]
+         dotnet build -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/      (the zip the launcher's Library imports)
+       The Kiln.Sdk version above must be one your NuGet feed has (nuget.config): the Kiln release's sdk/ folder. -->
+  <PropertyGroup>
+    <KilnModId>large-watering-can</KilnModId>
+    <KilnModName>Large Watering Can</KilnModName>
+    <Version>1.1.0</Version>
+    <Description>A watering can that holds 1,000 charges instead of 100 and fills four times as fast. Crafted at the Blacksmith. /watercan fill fills your cans once; auto-refill keeps them full while you pour. Capacity, speed, auto-refill and who may use /watercan are server settings.</Description>
+    <!-- server and the player who hosts a world; joining players need Kiln, not this mod: the server sends them the can -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnSide>both</KilnSide>
+    <KilnClients>kiln</KilnClients>
+    <KilnServices>Blocks;Content;Items;Chat;Players;Rules</KilnServices>
+    <!-- No game-id constants: the game names this mod uses are plain strings (the analyzers still check them against a local
+         catalog when there is one). With GameItems the dll carries every item name of the game: 1 MB instead of 10 KB. -->
+    <KilnGameIds>None</KilnGameIds>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- tests/LabTest is its own mod (a lab check of the commands), built separately -->
+    <Compile Remove="tests/**" />
+    <None Remove="tests/**" />
+  </ItemGroup>
+</Project>

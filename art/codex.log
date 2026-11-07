@@ -1,0 +1,750 @@
+Reading prompt from stdin...
+OpenAI Codex v0.166.0
+--------
+workdir: /home/jame/Work/kiln-mods/large-watering-can/art
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: xhigh
+reasoning summaries: detailed
+session id: 01a1b312-cbf1-7bf2-bc31-62e40b4d9b51
+--------
+user
+Use the imagegen skill with the built-in image_gen tool to make art for a mod page on Nexus Mods. The attached image is the
+banner of the framework this mod belongs to (Kiln): use it for mood, painting style and palette only. Do not copy it.
+
+The mod: "Large Watering Can", for a dark-fantasy survival game. It adds an oversized watering can that holds ten times
+the water and fills and pours four times as fast. The page sits on a dark website.
+
+Subject: one large, original watering can: hand-hammered dark iron or old copper with brass bands and a long spout, sturdy
+and a little oversized, pouring a bright, sparkling stream of water onto lush garden crops in raised wooden beds. Dusk or
+night, warm lantern or ember glow, droplets catching the light, a little mist. Painterly, cinematic, atmospheric, high
+detail, mature and realistic, never cartoonish. Entirely original design: nothing from any existing game, including the
+game this mod is for.
+
+Palette: near-black warm browns (#0f0d0c to #2a2421), ember orange (#FF6A1A) and gold (#F9C74F) light, and the water in a
+soft clear blue (#8cbbe3) with white sparkle highlights. No other strong colours.
+
+Hard rules: no text, letters, numbers, runes, logos, watermarks, signatures, UI, borders, people, hands, characters or
+creatures. Original art only.
+
+Make two kinds of image:
+
+1. HEADER, shown at exactly 1300x372 (a very wide strip). Make 3 different variants, using the widest size the tool
+   offers. Composition is the most important part:
+   - everything that matters sits in a horizontal band through the middle (only about the middle 40 percent of a 3:2
+     image survives the crop);
+   - the can and its pouring stream in the RIGHT third, the water arcing down onto the crops;
+   - the LEFT 45 percent calm and dark: soft mist and a few faint glints only, no detail or bright spots. A title goes
+     there afterwards;
+   - edges fade softly to dark.
+   Copy each original into this folder as header-raw-1.png .. header-raw-3.png. Crop to the exact ratio around that band
+   and resize with ImageMagick (Lanczos, no stretching) to exactly 1300x372: header-1.png .. header-3.png.
+
+2. THUMBNAIL, shown on the site's mod tiles at 16:9, often small. Make 2 variants: the can pouring onto the crops as the
+   clear hero, large and readable at small size, centred slightly right, with calm darker space on the left third for a
+   short title. Copy the originals as thumb-raw-1.png, thumb-raw-2.png; crop and resize to exactly 1280x720:
+   thumb-1.png, thumb-2.png.
+
+View every result. Regenerate any with text, a watermark, people or hands, or a bright detail in the left part. Finish by
+listing the final files in one short line each. Do not edit anything outside this folder.
+
+warning: clamping SessionEnd hook timeout to 3s in /home/jame/.codex/plugins/cache/openai-codex/codex/1.0.6/hooks/hooks.json
+warning: clamping SessionEnd hook timeout to 3s in /home/jame/.codex/plugins/cache/rimewire-local/rimewire/0.1.0/hooks/hooks.json
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart Failed
+hook: SessionStart Completed
+hook: SessionStart Failed
+codex
+I’m using the imagegen skill to create five original images, then I’ll crop them to the requested sizes and check each for composition and unwanted elements.
+exec
+/usr/bin/zsh -lc 'cat /home/jame/.codex/skills/.system/imagegen/SKILL.md' in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+---
+name: "imagegen"
+description: "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+---
+
+# Image Generation Skill
+
+Generates or edits images for the current project (for example website assets, game assets, UI mockups, product mockups, wireframes, logo design, photorealistic images, or infographics).
+
+## Top-level modes and rules
+
+This skill has exactly two top-level modes:
+
+- **Default built-in tool mode (preferred):** built-in `image_gen` tool for image generation, editing, and transparent-image requests. Does not require `OPENAI_API_KEY`.
+- **Fallback CLI mode:** `scripts/image_gen.py` CLI. Use when the user explicitly asks for or confirms the CLI/API/model path. Requires `OPENAI_API_KEY`.
+
+Within CLI fallback, the CLI exposes three subcommands:
+
+- `generate`
+- `edit`
+- `generate-batch`
+
+Rules:
+- Use the built-in `image_gen` tool by default for normal image generation and editing requests.
+- Do not switch to CLI fallback for ordinary quality, size, or file-path control.
+- For transparent images, ask built-in `image_gen` for a transparent background and preserve the generated alpha.
+- Never silently switch from built-in `image_gen` or CLI `gpt-image-2` to CLI `gpt-image-1.5`; ask the user first unless they explicitly requested `gpt-image-1.5`.
+- The word `batch` by itself does not mean CLI fallback. If the user asks for many assets or says to batch-generate assets without explicitly asking for CLI/API/model controls, stay on the built-in path and issue one built-in call per requested asset or variant.
+- If the built-in tool fails or is unavailable, tell the user the CLI fallback exists and that it requires `OPENAI_API_KEY`. Proceed only if the user explicitly asks for that fallback.
+- If the user explicitly asks for CLI mode, use the bundled `scripts/image_gen.py` workflow. Do not create one-off SDK runners.
+- Never modify `scripts/image_gen.py`. If something is missing, ask the user before doing anything else.
+
+Built-in save-path policy:
+- In built-in tool mode, Codex saves generated images under `$CODEX_HOME/*` by default.
+- Do not describe or rely on OS temp as the default built-in destination.
+- Do not describe or rely on a destination-path argument (if any) on the built-in `image_gen` tool. If a specific location is needed, generate first and then move or copy the selected output from `$CODEX_HOME/generated_images/...`.
+- Save-path precedence in built-in mode:
+  1. If the user names a destination, move or copy the selected output there.
+  2. If the image is meant for the current project, move or copy the final selected image into the workspace before finishing.
+  3. If the image is only for preview or brainstorming, render it inline; the underlying file can remain at the default `$CODEX_HOME/*` path.
+- Never leave a project-referenced asset only at the default `$CODEX_HOME/*` path.
+- Do not overwrite an existing asset unless the user explicitly asked for replacement; otherwise create a sibling versioned filename such as `hero-v2.png` or `item-icon-edited.png`.
+
+Shared prompt guidance for both modes lives in `references/prompting.md` and `references/sample-prompts.md`.
+
+Fallback-only docs/resources for CLI mode:
+- `references/cli.md`
+- `references/image-api.md`
+- `references/codex-network.md`
+- `scripts/image_gen.py`
+
+## When to use
+- Generate a new image (concept art, product shot, cover, website hero)
+- Generate a new image using one or more reference images for style, composition, or mood
+- Edit an existing image (inpainting, lighting or weather transformations, background replacement, object removal, compositing, transparent background)
+- Produce many assets or variants for one task
+
+## When not to use
+- Extending or matching an existing SVG/vector icon set, logo system, or illustration library inside the repo
+- Creating simple shapes, diagrams, wireframes, or icons that are better produced directly in SVG, HTML/CSS, or canvas
+- Making a small project-local asset edit when the source file already exists in an editable native format
+- Any task where the user clearly wants deterministic code-native output instead of a generated bitmap
+
+## Decision tree
+
+Think about two separate questions:
+
+1. **Intent:** is this a new image or an edit of an existing image?
+2. **Execution strategy:** is this one asset or many assets/variants?
+
+Intent:
+- If the user wants to modify an existing image while preserving parts of it, treat the request as **edit**.
+- If the user provides images only as references for style, composition, mood, or subject guidance, treat the request as **generate**.
+- If the user provides no images, treat the request as **generate**.
+
+Built-in edit semantics:
+- Built-in edit mode is for images already visible in the conversation context, such as attached images or images generated earlier in the thread.
+- If the user wants to edit a local image file with the built-in tool, first load it with built-in `view_image` tool so the image is visible in the conversation context, then proceed with the built-in edit flow.
+- Do not promise arbitrary filesystem-path editing through the built-in tool.
+- If a local file still needs direct file-path control, masks, or other explicit CLI-only parameters, use the explicit CLI fallback only when the user asks for it.
+- For edits, preserve invariants aggressively and save non-destructively by default.
+
+Execution strategy:
+- In the built-in default path, produce many assets or variants by issuing one `image_gen` call per requested asset or variant.
+- In the CLI fallback path, use the CLI `generate-batch` subcommand only when the user explicitly chose CLI mode and needs many prompts/assets.
+- For many distinct assets, do not use `n` as a substitute for separate prompts. `n` is for variants of one prompt; distinct assets need distinct built-in calls or distinct CLI `generate-batch` jobs.
+
+Assume the user wants a new image unless they clearly ask to change an existing one.
+
+## Workflow
+1. Decide the top-level mode: built-in by default, including transparent-output requests; fallback CLI only if explicitly requested or confirmed.
+2. Decide the intent: `generate` or `edit`.
+3. Decide whether the output is preview-only or meant to be consumed by the current project.
+4. Decide the execution strategy: single asset vs repeated built-in calls vs CLI `generate-batch`.
+5. Collect inputs up front: prompt(s), exact text (verbatim), constraints/avoid list, and any input images.
+6. For every input image, label its role explicitly:
+   - reference image
+   - edit target
+   - supporting insert/style/compositing input
+7. If the edit target is only on the local filesystem and you are staying on the built-in path, inspect it with `view_image` first so the image is available in conversation context.
+8. If the user asked for a photo, illustration, sprite, product image, banner, or other explicitly raster-style asset, use `image_gen` rather than substituting SVG/HTML/CSS placeholders. If the request is for an icon, logo, or UI graphic that should match existing repo-native SVG/vector/code assets, prefer editing those directly instead.
+9. Augment the prompt based on specificity:
+   - If the user's prompt is already specific and detailed, normalize it into a clear spec without adding creative requirements.
+   - If the user's prompt is generic, add tasteful augmentation only when it materially improves output quality.
+10. Use the built-in `image_gen` tool by default.
+11. For transparent-output requests, ask built-in `image_gen` for a transparent background and preserve the generated alpha channel.
+12. Inspect outputs and validate: subject, style, composition, text accuracy, and invariants/avoid items.
+13. Iterate with a single targeted change, then re-check.
+14. For preview-only work, render the image inline; the underlying file may remain at the default `$CODEX_HOME/generated_images/...` path.
+15. For project-bound work, move or copy the selected artifact into the workspace and update any consuming code or references. Never leave a project-referenced asset only at the default `$CODEX_HOME/generated_images/...` path.
+16. For batches or multi-asset requests, persist every requested deliverable final in the workspace unless the user explicitly asked to keep outputs preview-only. Discarded variants do not need to be kept unless requested.
+17. If the user explicitly chooses or confirms the CLI fallback, then use the fallback-only docs for model, quality, size, `input_fidelity`, masks, output format, output paths, and network setup.
+18. Always report the final saved path(s) for any workspace-bound asset(s), plus the final prompt or prompt set and whether the built-in tool or fallback CLI mode was used.
+
+## Transparent image requests
+
+Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Prompt augmentation
+
+Reformat user prompts into a structured, production-oriented spec. Make the user's goal clearer and more actionable, but do not blindly add detail.
+
+Treat this as prompt-shaping guidance, not a closed schema. Use only the lines that help, and add a short extra labeled line when it materially improves clarity.
+
+### Specificity policy
+
+Use the user's prompt specificity to decide how much augmentation is appropriate:
+
+- If the prompt is already specific and detailed, preserve that specificity and only normalize/structure it.
+- If the prompt is generic, you may add tasteful augmentation when it will materially improve the result.
+
+Allowed augmentations:
+- composition or framing hints
+- polish level or intended-use hints
+- practical layout guidance
+- reasonable scene concreteness that supports the stated request
+
+Not allowed augmentations:
+- extra characters or objects that are not implied by the request
+- brand names, slogans, palettes, or narrative beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Use-case taxonomy (exact slugs)
+
+Classify each request into one of these buckets and keep the slug consistent across prompts and references.
+
+Generate:
+- photorealistic-natural — candid/editorial lifestyle scenes with real texture and natural lighting.
+- product-mockup — product/packaging shots, catalog imagery, merch concepts.
+- ui-mockup — app/web interface mockups and wireframes; specify the desired fidelity.
+- infographic-diagram — diagrams/infographics with structured layout and text.
+- scientific-educational — classroom explainers, scientific diagrams, and learning visuals with required labels and accuracy constraints.
+- ads-marketing — campaign concepts and ad creatives with audience, brand position, scene, and exact tagline/copy.
+- productivity-visual — slide, chart, workflow, and data-heavy business visuals.
+- logo-brand — logo/mark exploration, vector-friendly.
+- illustration-story — comics, children’s book art, narrative scenes.
+- stylized-concept — style-driven concept art, 3D/stylized renders.
+- historical-scene — period-accurate/world-knowledge scenes.
+
+Edit:
+- text-localization — translate/replace in-image text, preserve layout.
+- identity-preserve — try-on, person-in-scene; lock face/body/pose.
+- precise-object-edit — remove/replace a specific element (including interior swaps).
+- lighting-weather — time-of-day/season/atmosphere changes only.
+- background-extraction — transparent background / clean cutout. Ask built-in `image_gen` for actual transparency.
+- style-transfer — apply reference style while changing subject/scene.
+- compositing — multi-image insert/merge with matched lighting/perspective.
+- sketch-to-render — drawing/line art to photoreal render.
+
+## Shared prompt schema
+
+Use the following labeled spec as shared prompt scaffolding for both top-level modes:
+
+```text
+Use case: <taxonomy slug>
+Asset type: <where the asset will be used>
+Primary request: <user's main prompt>
+Input images: <Image 1: role; Image 2: role> (optional)
+Scene/backdrop: <environment>
+Subject: <main subject>
+Style/medium: <photo/illustration/3D/etc>
+Composition/framing: <wide/close/top-down; placement>
+Lighting/mood: <lighting + mood>
+Color palette: <palette notes>
+Materials/textures: <surface details>
+Text (verbatim): "<exact text>"
+Constraints: <must keep/must avoid>
+Avoid: <negative constraints>
+```
+
+Notes:
+- `Asset type` and `Input images` are prompt scaffolding, not dedicated CLI flags.
+- `Scene/backdrop` refers to the visual setting. It is not the same as the fallback CLI `background` parameter, which controls output transparency behavior.
+- Fallback-only execution notes such as `Quality:`, `Input fidelity:`, masks, output format, and output paths belong in the CLI path only. Do not treat them as built-in `image_gen` tool arguments.
+
+Augmentation rules:
+- Keep it short.
+- Add only the details needed to improve the prompt materially.
+- For edits, explicitly list invariants (`change only X; keep Y unchanged`).
+- If any critical detail is missing and blocks success, ask a question; otherwise proceed.
+
+## Examples
+
+### Generation example (hero image)
+```text
+Use case: product-mockup
+Asset type: landing page hero
+Primary request: a minimal hero image of a ceramic coffee mug
+Style/medium: clean product photography
+Composition/framing: wide composition with usable negative space for page copy if needed
+Lighting/mood: soft studio lighting
+Constraints: no logos, no text, no watermark
+```
+
+### Edit example (invariants)
+```text
+Use case: precise-object-edit
+Asset type: product photo background replacement
+Primary request: replace only the background with a warm sunset gradient
+Constraints: change only the background; keep the product and its edges unchanged; no text; no watermark
+```
+
+## Prompting best practices
+- Structure prompt as scene/backdrop -> subject -> details -> constraints.
+- Include intended use (ad, UI mock, infographic) to set the mode and polish level.
+- Use camera/composition language for photorealism.
+- Only use SVG/vector stand-ins when the user explicitly asked for vector output or a non-image placeholder.
+- Quote exact text and specify typography + placement.
+- For tricky words, spell them letter-by-letter and require verbatim rendering.
+- For multi-image inputs, reference images by index and describe how they should be used.
+- For edits, repeat invariants every iteration to reduce drift.
+- Iterate with single-change follow-ups.
+- If the prompt is generic, add only the extra detail that will materially help.
+- If the prompt is already detailed, normalize it instead of expanding it.
+- For CLI fallback only, see `references/cli.md` and `references/image-api.md` for model, `quality`, `input_fidelity`, masks, output format, and output-path guidance.
+- For transparent images, ask built-in `image_gen` for actual transparency and preserve its alpha.
+
+More principles shared by both modes: `references/prompting.md`.
+Copy/paste specs shared by both modes: `references/sample-prompts.md`.
+
+## Guidance by asset type
+Asset-type templates (website assets, game assets, wireframes, logo) are consolidated in `references/sample-prompts.md`.
+
+## gpt-image-2 guidance for CLI fallback
+
+The fallback CLI defaults to `gpt-image-2`.
+
+- Use `gpt-image-2` for new CLI/API workflows unless the user confirms a different model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- `gpt-image-2` always uses high fidelity for image inputs; do not set `input_fidelity` with this model.
+- `gpt-image-2` supports `quality` values `low`, `medium`, `high`, and `auto`.
+- Use `quality low` for fast drafts, thumbnails, and quick iterations. Use `medium`, `high`, or `auto` for final assets, dense text, diagrams, identity-sensitive edits, or high-resolution outputs.
+- Square images are typically fastest to generate. Use `1024x1024` for fast square drafts.
+- If the user asks for 4K-style output, use `3840x2160` for landscape or `2160x3840` for portrait.
+- `gpt-image-2` size may be `auto` or `WIDTHxHEIGHT` if all constraints hold: max edge `<= 3840px`, both edges multiples of `16px`, long-to-short ratio `<= 3:1`, total pixels between `655,360` and `8,294,400`.
+
+Popular `gpt-image-2` sizes:
+- `1024x1024` square
+- `1536x1024` landscape
+- `1024x1536` portrait
+- `2048x2048` 2K square
+- `2048x1152` 2K landscape
+- `3840x2160` 4K landscape
+- `2160x3840` 4K portrait
+- `auto`
+
+## Fallback CLI mode only
+
+### Temp and output conventions
+These conventions apply only to the CLI fallback. They do not describe built-in `image_gen` output behavior.
+- Use `tmp/imagegen/` for intermediate files (for example JSONL batches); delete them when done.
+- Write final artifacts under `output/imagegen/`.
+- Use `--out` or `--out-dir` to control output paths; keep filenames stable and descriptive.
+
+### Dependencies
+Prefer `uv` for dependency management in this repo.
+
+Required Python package:
+```bash
+uv pip install openai
+```
+
+Optional for image inspection and downscaling:
+```bash
+uv pip install pillow
+```
+
+Portability note:
+- If you are using the installed skill outside this repo, install dependencies into that environment with its package manager.
+- In uv-managed environments, `uv pip install ...` remains the preferred path.
+
+### Environment
+- `OPENAI_API_KEY` must be set for live API calls.
+- Do not ask the user for `OPENAI_API_KEY` when using the built-in `image_gen` tool.
+- Never ask the user to paste the full key in chat. Ask them to set it locally and confirm when ready.
+
+If the key is missing, give the user these steps:
+1. Create an API key in the OpenAI platform UI: https://platform.openai.com/api-keys
+2. Set `OPENAI_API_KEY` as an environment variable in their system.
+3. Offer to guide them through setting the environment variable for their OS/shell if needed.
+
+If installation is not possible in this environment, tell the user which dependency is missing and how to install it into their active environment.
+
+### Script-mode notes
+- CLI commands + examples: `references/cli.md`
+- API parameter quick reference: `references/image-api.md`
+- Network approvals / sandbox settings for CLI mode: `references/codex-network.md`
+
+## Reference map
+- `references/prompting.md`: shared prompting principles for both modes.
+- `references/sample-prompts.md`: shared copy/paste prompt recipes for both modes.
+- `references/cli.md`: fallback-only CLI usage via `scripts/image_gen.py`.
+- `references/image-api.md`: fallback-only API/CLI parameter reference.
+- `references/codex-network.md`: fallback-only network/sandbox troubleshooting for CLI mode.
+- `scripts/image_gen.py`: fallback-only CLI implementation. Use only when the user explicitly chooses or confirms CLI mode.
+
+exec
+/usr/bin/zsh -lc "pwd && rg --files -g 'AGENTS.md' -g '*.png' -g '*.jpg' -g '*.webp' -g '*.md' . /home/jame/Work/kiln-mods/large-watering-can 2>/dev/null" in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+/home/jame/Work/kiln-mods/large-watering-can/art
+/home/jame/Work/kiln-mods/large-watering-can/CHECKLIST.md
+/home/jame/Work/kiln-mods/large-watering-can/README.md
+./ref-kiln-banner.png
+/home/jame/Work/kiln-mods/large-watering-can/art/ref-kiln-banner.png
+
+**Reading AGENTS instructions**
+**Reading AGENTS and reference**
+exec
+/usr/bin/zsh -lc 'for p in /AGENTS.md /home/AGENTS.md /home/jame/AGENTS.md /home/jame/Work/AGENTS.md /home/jame/Work/kiln-mods/AGENTS.md /home/jame/Work/kiln-mods/large-watering-can/AGENTS.md /home/jame/Work/kiln-mods/large-watering-can/art/AGENTS.md; do if [ -f "$p" ]; then printf '"'\\n%s\\n' \""'$p"; cat "$p"; fi; done' in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+
+/home/jame/Work/AGENTS.md
+
+
+<!-- post-compact-recovery-start -->
+## Session Recovery (auto-generated by context-recovery hook)
+
+
+**Project reminders:**
+- Verify the file content before claiming an edit is done
+- Run tests before declaring task complete
+- Re-read AGENTS.md if you're unsure of project conventions
+
+**Hook generated:** 2026-11-06 13:23:46 UTC
+<!-- post-compact-recovery-end -->
+
+exec
+/usr/bin/zsh -lc 'command -v magick; ls -la; cat /home/jame/.codex/skills/.system/imagegen/references/prompting.md' in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+/usr/bin/magick
+total 556
+drwxr-xr-x 1 jame jame    118 Nov  6 17:55 .
+drwxr-xr-x 1 jame jame    276 Nov  6 17:55 ..
+dr-xr-xr-x 2 jame jame     40 Nov  6 17:55 .agents
+dr-xr-xr-x 2 jame jame     40 Nov  6 17:55 .aws
+dr-xr-xr-x 2 jame jame     40 Nov  6 17:55 .codex
+dr-xr-xr-x 2 jame jame     40 Nov  6 17:55 .git
+-rw-r--r-- 1 jame jame  23540 Nov  6 17:55 codex.log
+-rw-r--r-- 1 jame jame   2739 Nov  6 17:55 prompt.txt
+-rw-r--r-- 1 jame jame 538058 Nov  6 17:55 ref-kiln-banner.png
+# Prompting best practices
+
+These prompting principles are shared by both top-level modes of the skill:
+- built-in `image_gen` tool (default)
+- explicit `scripts/image_gen.py` CLI fallback
+
+This file is about prompt structure, specificity, and iteration. Fallback-only execution controls such as `quality`, `input_fidelity`, masks, output format, and output paths live in the fallback docs.
+
+## Contents
+- [Structure](#structure)
+- [Specificity policy](#specificity-policy)
+- [Allowed and disallowed augmentation](#allowed-and-disallowed-augmentation)
+- [Composition and layout](#composition-and-layout)
+- [Constraints and invariants](#constraints-and-invariants)
+- [Text in images](#text-in-images)
+- [Input images and references](#input-images-and-references)
+- [Iterate deliberately](#iterate-deliberately)
+- [Transparent images](#transparent-images)
+- [Fallback-only execution controls](#fallback-only-execution-controls)
+- [Use-case tips](#use-case-tips)
+- [Where to find copy/paste recipes](#where-to-find-copypaste-recipes)
+
+## Structure
+- Use a consistent order: scene/backdrop -> subject -> key details -> constraints -> output intent.
+- Include intended use (ad, UI mock, infographic) to set the level of polish.
+- For complex requests, use short labeled lines instead of one long paragraph.
+
+## Specificity policy
+- If the user prompt is already specific and detailed, normalize it into a clean spec without adding creative requirements.
+- If the prompt is generic, you may add tasteful detail when it materially improves the output.
+- Treat examples in `sample-prompts.md` as fully-authored recipes, not as the default amount of augmentation to add to every request.
+- For photorealism, include `photorealistic` directly when that is the goal, plus concrete real-world texture such as pores, wrinkles, fabric wear, material grain, or imperfect everyday detail.
+
+## Allowed and disallowed augmentation
+
+Allowed augmentation for generic prompts:
+- composition and framing cues
+- intended-use or polish-level hints
+- practical layout guidance
+- reasonable scene concreteness that supports the request
+
+Do not add:
+- extra characters, props, or objects that are not implied
+- brand palettes, slogans, or story beats that are not implied
+- arbitrary side-specific placement unless the surrounding layout supports it
+
+## Composition and layout
+- Specify framing and viewpoint (close-up, wide, top-down) and placement only when it materially helps.
+- Call out negative space if the asset clearly needs room for UI or copy.
+- Avoid making left/right layout decisions unless the user or surrounding layout supports them.
+- For people, describe body framing, scale, gaze, and object interactions when they matter (`full body visible`, `looking down at the book`, `hands naturally gripping the handlebars`).
+
+## Constraints and invariants
+- State what must not change (`keep background unchanged`).
+- For edits, say `change only X; keep Y unchanged` and repeat invariants on every iteration to reduce drift.
+
+## Text in images
+- Put literal text in quotes or ALL CAPS and specify typography (font style, size, color, placement).
+- Spell uncommon words letter-by-letter if accuracy matters.
+- For in-image copy, require verbatim rendering and no extra characters.
+- In CLI fallback mode, use `medium` or `high` quality for small text, dense infographics, data-heavy slides, multi-font layouts, legends, axes, and footnotes.
+
+## Input images and references
+- Do not assume that every provided image is an edit target.
+- Label each image by index and role (`Image 1: edit target`, `Image 2: style reference`).
+- If the user provides images for style, composition, or mood guidance and does not ask to modify them, treat the request as generation with references.
+- If the user asks to preserve an existing image while changing specific parts, treat the request as an edit.
+- For compositing, describe how the images interact (`place the subject from Image 2 into Image 1`).
+
+## Iterate deliberately
+- Start with a clean base prompt, then make small single-change edits.
+- Re-specify critical constraints when you iterate.
+- Prefer one targeted follow-up at a time over rewriting the whole prompt.
+
+## Transparent images
+- Ask built-in `image_gen` for a genuinely transparent background and preserve its alpha.
+
+## Fallback-only execution controls
+- `quality`, `input_fidelity`, explicit masks, output format, and output paths are fallback-only execution controls.
+- Do not assume they are built-in `image_gen` tool arguments.
+- If the user explicitly chooses CLI fallback, see `references/cli.md` and `references/image-api.md` for those controls.
+- In CLI fallback mode, `gpt-image-2` is the default. It supports `quality=low|medium|high|auto`; use `low` for fast drafts and thumbnails, and move to `medium`, `high`, or `auto` for final assets.
+- `gpt-image-2` always uses high fidelity for image inputs, so do not set `input_fidelity` with that model.
+- CLI `gpt-image-2` does not support `background=transparent`; ask before using `gpt-image-1.5` unless the user explicitly requested that model.
+- If the user asks for 4K-style output with `gpt-image-2`, use `3840x2160` for landscape or `2160x3840` for portrait.
+
+## Use-case tips
+Generate:
+- photorealistic-natural: Prompt as if a real photo is captured in the moment; use photography language (lens, lighting, framing); call for real texture; avoid over-stylized polish unless requested.
+- product-mockup: Describe the product/packaging and materials; ensure clean silhouette and label clarity; if in-image text is needed, require verbatim rendering and specify typography.
+- ui-mockup: Describe the target fidelity first (shippable mockup or low-fi wireframe), then focus on layout, hierarchy, and practical UI elements; avoid concept-art language.
+- infographic-diagram: Define the audience and layout flow; label parts explicitly; require verbatim text; prefer higher quality in CLI mode for dense labels.
+- logo-brand: Keep it simple and scalable; ask for a strong silhouette and balanced negative space; avoid decorative flourishes unless requested.
+- ads-marketing: Write like a creative brief; include brand positioning, audience, desired vibe, scene, and exact tagline if text must appear.
+- productivity-visual: Name the exact artifact (slide, chart, workflow diagram), define the canvas and hierarchy, provide real labels/data, and ask for readable typography and polished spacing.
+- scientific-educational: Define audience, lesson objective, required labels, scientific constraints, arrows, and scan-friendly whitespace.
+- illustration-story: Define panels or scene beats; keep each action concrete.
+- stylized-concept: Specify style cues, material finish, and rendering approach (3D, painterly, clay) without inventing new story elements.
+- historical-scene: State the location/date and required period accuracy; constrain clothing, props, and environment to match the era.
+
+Edit:
+- text-localization: Change only the text; preserve layout, typography, spacing, and hierarchy; no extra words or reflow unless needed.
+- identity-preserve: Lock identity (face, body, pose, hair, expression); change only the specified elements; match lighting and shadows.
+- precise-object-edit: Specify exactly what to remove/replace; preserve surrounding texture and lighting; keep everything else unchanged.
+- lighting-weather: Change only environmental conditions (light, shadows, atmosphere, precipitation); keep geometry, framing, and subject identity.
+- background-extraction: Request a clean cutout on a genuinely transparent background; preserve fine edges and label text; no halos or restyling.
+- style-transfer: Specify style cues to preserve (palette, texture, brushwork) and what must change; add `no extra elements` to prevent drift.
+- compositing: Reference inputs by index; specify what moves where; match lighting, perspective, and scale; keep the base framing unchanged.
+- sketch-to-render: Preserve layout, proportions, and perspective; choose materials and lighting that support the supplied sketch without adding new elements.
+
+## Where to find copy/paste recipes
+For copy/paste prompt specs (examples only), see `references/sample-prompts.md`. This file focuses on principles, specificity, and iteration patterns.
+
+**Refining image prompt**
+**Positioning watering can**
+**Preparing image crop**
+**Choosing exact image crop**
+**Copying native result**
+exec
+/usr/bin/zsh -lc 'magick identify /home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-cf2a22da-fc0e-4ece-b77c-8d26216e8cc4.png' in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-cf2a22da-fc0e-4ece-b77c-8d26216e8cc4.png PNG 2172x724 2172x724+0+0 8-bit sRGB 1.71502MiB 0.000u 0:00.000
+
+**Preparing exact-ratio crop**
+**Comparing exact-ratio crops**
+**Preparing aspect-preserving image resize**
+**Preparing image variants**
+codex
+The first image has a clean, dark title area and a clear iron-and-brass can. I’m making the remaining variants with different can shapes, keeping the water and warm light on the right.
+2026-11-06T22:58:48.281379Z ERROR codex_core::tools::router: error=apply_patch verification failed: invalid patch: multiple operations target /home/jame/.codex/memories/memory_summary.md
+**Reviewing bright-detail crops**
+**Preparing simpler header prompts**
+**Planning scene reduction**
+**Saving original copies**
+**Regenerating simpler headers**
+codex
+The first thumbnail drafts have bright crop details extending into the left title area. I’m regenerating both thumbnails with more empty space, and tightening the remaining headers so the full can and water stream fit comfortably on the right.
+**Regenerating third no-hand header**
+**Preparing no-hand can thumbnails**
+**Saving final prompt set**
+**Saving generation prompts**
+**Locating exact source files**
+**Refining hero crop bounds**
+**Testing crop geometry syntax**
+codex
+All five selected images now pass the visual check. I replaced a header draft that introduced a hand. Next I’ll save the originals, make the exact-size Lanczos crops, and inspect the finished images at their display sizes.
+exec
+/usr/bin/zsh -lc "set -e
+cp -n '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-cf2a22da-fc0e-4ece-b77c-8d26216e8cc4.png' 'header-raw-1.png'
+cp -n '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-1faf8723-bce1-4370-9675-682518fa856c.png' 'header-raw-2.png'
+cp -n '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-ec8b7470-3750-40cd-b632-e3ef94824948.png' 'header-raw-3.png'
+cp -n '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-5c4defff-a1c8-49f8-ab56-bd1ac550d198.png' 'thumb-raw-1.png'
+cp -n '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-e6454504-f5d4-4bf6-b323-8ecf0929146b.png' 'thumb-raw-2.png'
+magick header-raw-1.png -crop 1300:372 +repage -format '%wx%h\\n' info:
+magick identify header-raw-1.png header-raw-2.png header-raw-3.png thumb-raw-1.png thumb-raw-2.png
+" in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+2172x622
+2172x102
+header-raw-1.png PNG 2172x724 2172x724+0+0 8-bit sRGB 1.71502MiB 0.000u 0:00.000
+header-raw-2.png PNG 2172x724 2172x724+0+0 8-bit sRGB 1.29082MiB 0.000u 0:00.001
+header-raw-3.png PNG 2172x724 2172x724+0+0 8-bit sRGB 1.3388MiB 0.000u 0:00.001
+thumb-raw-1.png PNG 1672x941 1672x941+0+0 8-bit sRGB 1.70669MiB 0.000u 0:00.000
+thumb-raw-2.png PNG 1672x941 1672x941+0+0 8-bit sRGB 1.62776MiB 0.000u 0:00.001
+
+apply patch
+patch: completed
+/home/jame/Work/kiln-mods/large-watering-can/art/generation-prompts.txt
+diff --git a/generation-prompts.txt b/generation-prompts.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..7684595a90f82b9a19267e5af456ae2617e310fe
+--- /dev/null
++++ b/generation-prompts.txt
+@@ -0,0 +1,58 @@
++header-1.png
++Generated with built-in image_gen. Original: header-raw-1.png
++
++Use case: stylized-concept. Asset: original painterly cinematic dark-fantasy garden artwork for a Nexus Mods header. Generate ONE image in the widest native landscape format available, high detail.
++REFERENCE ROLE: The supplied Kiln banner is ONLY a reference for painterly rendering, atmospheric darkness and warm ember palette. Create an entirely new garden scene and original watering-can design. Do not reproduce the banner, architecture, emblem, lettering or any existing game asset.
++SCENE: At night, one oversized, sturdy hand-hammered dark iron watering can with aged brass hoops, a broad oval carrying handle and a long elegant tapered spout, tilted naturally at a raised wooden garden bed on the far right. Its long spout aims down-left, pouring a luminous soft clear blue stream and bright white sparkling droplets onto lush moist leafy crops growing in the timber bed. The can is the only hero object. Warm amber light from an unseen lantern to the right grazes hammered iron, brass and wet leaves. Wisps of mist, rich painterly surfaces, cinematic realism, mature and atmospheric, no cartoon rendering.
++CRITICAL CROP COMPOSITION: This will become an extremely wide 1300x372 strip using ONLY a centered horizontal crop. On a 3:2 canvas only the middle 43 percent of the height survives. Therefore the ENTIRE can INCLUDING handle and spout, the ENTIRE water arc, and the main crop tops MUST fit within the central horizontal band y=31% to y=69%. Keep them small enough vertically to survive the crop. Place the can body at x=83-94%, the handle within x=80-94%, and the water arc within x=68-82%, landing on crops at y=65%. All important detail is confined to the RIGHT THIRD, x=67-96%. Raised timber bed top at y=67%; body of bed disappears into darkness below. Allow very generous dark margins above and below the hero.
++LEFT NEGATIVE SPACE: Left 45 percent is uninterrupted near-black warm brown, with almost imperceptible soft mist only. No objects, crops, light sources, embers, bright droplets, highlights or identifiable detail anywhere in that left area. The transition through the center is soft and dark. Edges fade softly to near black.
++PALETTE: warm near-black browns #0f0d0c to #2a2421; controlled ember orange #FF6A1A and gold #F9C74F on the RIGHT; water #8cbbe3 with white sparkle highlights. Plant leaves are muted almost-black olive-brown, lush by shape and texture, without saturated green or any other strong color.
++ABSOLUTE RULES: no text of any kind, no letters, numerals, runes, logos, labels, watermarks, signatures, UI, borders, people, hands, characters, animals or creatures. No labels or engraving on the can. Entirely original fantasy design. Produce just the painting, with NO title added.
++
++========================================================================
++
++header-2.png
++Generated with built-in image_gen. Original: header-raw-2.png
++
++Create ONE ORIGINAL cinematic, realistic painterly dark-fantasy garden painting. Widest native landscape 3:1 panorama. NO TEXT OR GRAPHICS.
++COMPOSITION IS THE PRIMARY REQUIREMENT: This is mostly EMPTY DARK SPACE. The left TWO THIRDS of the whole panorama are vacant near-black warm brown atmosphere. No plants, no bed, no water, no sparks, no points of light, no objects in the left two thirds. The entire scene forms a compact vignette in the RIGHTMOST THIRD, like a small still life occupying x=70% to 95%. Leave a dark margin at the right edge. Keep the ENTIRE can with handle, its long spout, the ENTIRE pouring stream and the receiving crop leaves inside that rightmost third. Keep the whole silhouette inside the vertical middle 70% of the canvas, leaving generous black breathing room above and below for a later very wide crop. This is not a closeup, pull the view back enough to fit the whole vignette.
++One sturdy oversized watering can is gently tipped over a raised wooden garden bed, water pouring down-left from the tip of its long spout onto lush crops. No hand holds it. The support is concealed by deep shadow at the extreme right. Soft clear pale blue #8cbbe3 water with white sparkling drops; lush crop shapes but muted very dark olive-brown leaves. Night, a little mist local to the garden, warm gold #F9C74F and ember orange #FF6A1A light from an unseen right-hand lantern grazes metal and moisture. Background and all edges fade to near-black #0f0d0c, warm shadows #2a2421. No other strong colors. Tactile hand-painted material detail, mature and atmospheric. The Kiln reference is for mood, painterly style and palette only, no copied imagery. Everything is a new original design with no existing game assets.
++Absolutely no text, letters, numbers, runes, markings, logos, labels, signatures, watermarks, UI, borders, people, hands, characters or creatures.
++CAN DESIGN FOR THIS VARIANT: squat barrel-like OLD COPPER reservoir with blackened hammered patina and two thick aged brass reinforcing bands, a broad oval arch handle and a sweeping slender copper spout. Soft warm backlight. Only ONE can. Entire water arc and garden on the extreme right, empty darkness everywhere else.
++
++========================================================================
++
++header-3.png
++Generated with built-in image_gen. Original: header-raw-3.png
++
++Create ONE ORIGINAL cinematic, realistic painterly dark-fantasy garden painting. Widest native landscape 3:1 panorama. NO TEXT OR GRAPHICS.
++COMPOSITION IS THE PRIMARY REQUIREMENT: This is mostly EMPTY DARK SPACE. The left TWO THIRDS of the whole panorama are vacant near-black warm brown atmosphere. No plants, no bed, no water, no sparks, no points of light, no objects in the left two thirds. The entire scene forms a compact vignette in the RIGHTMOST THIRD, like a small still life occupying x=70% to 95%. Leave a dark margin at the right edge. Keep the ENTIRE can with handle, its long spout, the ENTIRE pouring stream and the receiving crop leaves inside that rightmost third. Keep the whole silhouette inside the vertical middle 70% of the canvas, leaving generous black breathing room above and below for a later very wide crop. This is not a closeup, pull the view back enough to fit the whole vignette.
++One sturdy oversized watering can is gently tipped over a raised wooden garden bed, water pouring down-left from the tip of its long spout onto lush crops. The watering can rests at a pouring tilt on a dark timber ledge at the extreme right. Its handle is COMPLETELY EMPTY and unobstructed, a clear open arch of metal with dark air inside; nothing touches or grips it. This is an inanimate-object still life without any human anatomy. Soft clear pale blue #8cbbe3 water with white sparkling drops; lush crop shapes but muted very dark olive-brown leaves. Night, a little mist local to the garden, warm gold #F9C74F and ember orange #FF6A1A light from an unseen right-hand lantern grazes metal and moisture. Background and all edges fade to near-black #0f0d0c, warm shadows #2a2421. No other strong colors. Tactile hand-painted material detail, mature and atmospheric. The Kiln reference is for mood, painterly style and palette only, no copied imagery. Everything is a new original design with no existing game assets.
++Absolutely no text, letters, numbers, runes, markings, logos, labels, signatures, watermarks, UI, borders, people, hands, characters or creatures.
++CAN DESIGN FOR THIS VARIANT: elongated oval DARK IRON reservoir with irregular hammer facets, brass reinforcing straps at the ends and one across the top, a broad bent-metal arch handle and a long slim gently rising iron spout. Lower three-quarter view. Gold side light on iron. Only ONE can. Entire water arc and garden on the extreme right, empty darkness everywhere else.
++FINAL CRITICAL CHECK: No hand or fingers anywhere, especially around the handle. The handle must be an empty freestanding arch. No creatures or living figures at all. Show the entire metal handle clearly. Keep water entirely in the right third.
++
++========================================================================
++
++thumb-1.png
++Generated with built-in image_gen. Original: thumb-raw-1.png
++
++Original painterly cinematic dark-fantasy garden still life. ONE image, widescreen 16:9, high detail and realistic mature painted textures, never cartoonish. Thumbnail for a mod on a dark website, must be very readable at small sizes.
++COMPOSITION FIRST: The entire LEFT HALF is completely VACANT, near-black warm brown, barely perceptible mist only. Absolutely NO plants, crops, wood, droplets, stars, embers, highlights, lights, objects, shapes or recognizable detail anywhere in the left half, including the bottom-left corner. All recognizable artwork is in the RIGHT HALF only, with a clear dark gap between the artwork and the left half. Leave generous margins at the top and right edge.
++In the RIGHT HALF, a large original oversized watering can with brass bands and a long spout is tipped on a timber ledge, pouring a bright clear blue stream DOWN-LEFT onto lush broad-leaf crops in a raised wooden garden bed. The can is the big readable hero. Can body centered around x=81%, y=42%; complete arch handle and body inside the frame, spout reaches x=61%, water lands near x=57%, y=78%. Crop leaves and the raised wooden bed stay in the right half. The metal handle is entirely EMPTY, no object touches it, unobstructed open arch with dark air inside. No person is present or holding it. This is a still life of inanimate objects.
++Night. Warm unseen lantern light from the right grazes metal and wet leaves. A little mist local to the water. Warm near-black #0f0d0c to #2a2421, restrained ember orange #FF6A1A and gold #F9C74F; clear blue #8cbbe3 water with tiny white sparkles. Lush leaf shapes in muted almost-black olive-brown, no saturated green or other strong colors. All edges fade softly into dark, especially bottom-left. Style and palette inspired by the Kiln reference only; no copied architecture, emblem, lettering or game designs.
++NO text, letters, numerals, runes, logos, markings, labels, watermarks, signatures, UI, borders, people, hands, fingers, characters, creatures or animals. Entirely original can design. No title.
++CAN VARIANT: dark iron flattened oval reservoir, broad hand-hammered sides, two heavy worn-brass bands, sturdy oval arch handle and long tapering iron spout; warm gold metal rim light with pale-blue water.
++
++========================================================================
++
++thumb-2.png
++Generated with built-in image_gen. Original: thumb-raw-2.png
++
++Original painterly cinematic dark-fantasy garden still life. ONE image, widescreen 16:9, high detail and realistic mature painted textures, never cartoonish. Thumbnail for a mod on a dark website, must be very readable at small sizes.
++COMPOSITION FIRST: The entire LEFT HALF is completely VACANT, near-black warm brown, barely perceptible mist only. Absolutely NO plants, crops, wood, droplets, stars, embers, highlights, lights, objects, shapes or recognizable detail anywhere in the left half, including the bottom-left corner. All recognizable artwork is in the RIGHT HALF only, with a clear dark gap between the artwork and the left half. Leave generous margins at the top and right edge.
++In the RIGHT HALF, a large original oversized watering can with brass bands and a long spout is tipped on a timber ledge, pouring a bright clear blue stream DOWN-LEFT onto lush broad-leaf crops in a raised wooden garden bed. The can is the big readable hero. Can body centered around x=81%, y=42%; complete arch handle and body inside the frame, spout reaches x=61%, water lands near x=57%, y=78%. Crop leaves and the raised wooden bed stay in the right half. The metal handle is entirely EMPTY, no object touches it, unobstructed open arch with dark air inside. No person is present or holding it. This is a still life of inanimate objects.
++Night. Warm unseen lantern light from the right grazes metal and wet leaves. A little mist local to the water. Warm near-black #0f0d0c to #2a2421, restrained ember orange #FF6A1A and gold #F9C74F; clear blue #8cbbe3 water with tiny white sparkles. Lush leaf shapes in muted almost-black olive-brown, no saturated green or other strong colors. All edges fade softly into dark, especially bottom-left. Style and palette inspired by the Kiln reference only; no copied architecture, emblem, lettering or game designs.
++NO text, letters, numerals, runes, logos, markings, labels, watermarks, signatures, UI, borders, people, hands, fingers, characters, creatures or animals. Entirely original can design. No title.
++CAN VARIANT: squat old copper round-shouldered reservoir, irregular hammer marks, blackened copper patina, brass banding, a strong arch handle and a long sweeping copper spout. Restrained orange-gold side light contrasts with the pale-blue water.
++
+
+**Checking crop offset**
+exec
+/usr/bin/zsh -lc "magick header-raw-1.png -crop '1300:372+0+24' +repage -format '%wx%h\\n' info:
+magick thumb-raw-1.png -gravity center -crop '16:9+0+0' +repage -format '%wx%h\\n' info:" in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 0ms:
+2172x622
+1672x941
+
+**Preparing final images**
+**Generating final images**
+exec
+/usr/bin/zsh -lc "set -e
+magick 'header-raw-1.png' -crop '1300:372+0+24' +repage -filter Lanczos -resize '1300x372"'^'"' -gravity center -extent 1300x372 'header-1.png'
+cmp -s '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-cf2a22da-fc0e-4ece-b77c-8d26216e8cc4.png' 'header-raw-1.png'
+magick 'header-raw-2.png' -gravity center -crop '1300:372+0+0' +repage -filter Lanczos -resize '1300x372"'^'"' -extent 1300x372 'header-2.png'
+cmp -s '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-1faf8723-bce1-4370-9675-682518fa856c.png' 'header-raw-2.png'
+magick 'header-raw-3.png' -gravity center -crop '1300:372+0+0' +repage -filter Lanczos -resize '1300x372"'^'"' -extent 1300x372 'header-3.png'
+cmp -s '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-ec8b7470-3750-40cd-b632-e3ef94824948.png' 'header-raw-3.png'
+magick 'thumb-raw-1.png' -gravity center -crop '16:9+0+0' +repage -filter Lanczos -resize '1280x720"'^'"' -extent 1280x720 'thumb-1.png'
+cmp -s '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-5c4defff-a1c8-49f8-ab56-bd1ac550d198.png' 'thumb-raw-1.png'
+magick 'thumb-raw-2.png' -gravity center -crop '16:9+0+0' +repage -filter Lanczos -resize '1280x720"'^'"' -extent 1280x720 'thumb-2.png'
+cmp -s '/home/jame/.codex/generated_images/01a1b312-cbf1-7bf2-bc31-62e40b4d9b51/exec-e6454504-f5d4-4bf6-b323-8ecf0929146b.png' 'thumb-raw-2.png'
+magick identify -format '%f %wx%h %[channels]\\n' header-1.png header-2.png header-3.png thumb-1.png thumb-2.png
+" in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 1809ms:
+header-1.png 1300x372 srgb  3.0
+header-2.png 1300x372 srgb  3.0
+header-3.png 1300x372 srgb  3.0
+thumb-1.png 1280x720 srgb  3.0
+thumb-2.png 1280x720 srgb  3.0
+
+**Creating thumbnail preview**
+**Checking final files**
+**Reviewing final image set**
+**Checking final image dimensions**
+exec
+/usr/bin/zsh -lc 'set -e
+for n in 1 2 3; do test "$(magick identify -format '"'%wx%h' \"header-"'$n.png")" = '"'1300x372'; done
+for n in 1 2; do test \""'$(magick identify -format '"'%wx%h' \"thumb-"'$n.png")" = '"'1280x720'; done
+for f in header-1.png header-2.png header-3.png; do magick \""'$f" -crop 585x372+0+0 +repage -colorspace gray -format '"'%f left 45%%: mean=%[fx:mean], max=%[fx:maxima]\\n' info:; done
+for f in thumb-1.png thumb-2.png; do magick \""'$f" -crop 426x720+0+0 +repage -colorspace gray -format '"'%f left third: mean=%[fx:mean], max=%[fx:maxima]\\n' info:; done
+rg -n '"'^header-[123]'"\\.png"'$|''^thumb-[12]'"\\.png"'$|''^Generated with'"' generation-prompts.txt
+ls -lh header-raw-1.png header-raw-2.png header-raw-3.png thumb-raw-1.png thumb-raw-2.png header-1.png header-2.png header-3.png thumb-1.png thumb-2.png" in /home/jame/Work/kiln-mods/large-watering-can/art
+ succeeded in 106ms:
+header-1.png left 45%: mean=0.0415678, max=0.0763952
+header-2.png left 45%: mean=0.0332059, max=0.0388977
+header-3.png left 45%: mean=0.0189847, max=0.0232114
+thumb-1.png left third: mean=0.0278189, max=0.043087
+thumb-2.png left third: mean=0.0332072, max=0.0453407
+1:header-1.png
+2:Generated with built-in image_gen. Original: header-raw-1.png
+14:header-2.png
+15:Generated with built-in image_gen. Original: header-raw-2.png
+25:header-3.png
+26:Generated with built-in image_gen. Original: header-raw-3.png
+37:thumb-1.png
+38:Generated with built-in image_gen. Original: thumb-raw-1.png
+49:thumb-2.png
+50:Generated with built-in image_gen. Original: thumb-raw-2.png
+-rw-r--r-- 1 jame jame 506K Nov  6 18:02 header-1.png
+-rw-r--r-- 1 jame jame 408K Nov  6 18:02 header-2.png
+-rw-r--r-- 1 jame jame 420K Nov  6 18:02 header-3.png
+-rw-r--r-- 1 jame jame 1.8M Nov  6 18:01 header-raw-1.png
+-rw-r--r-- 1 jame jame 1.3M Nov  6 18:01 header-raw-2.png
+-rw-r--r-- 1 jame jame 1.4M Nov  6 18:01 header-raw-3.png
+-rw-r--r-- 1 jame jame 969K Nov  6 18:02 thumb-1.png
+-rw-r--r-- 1 jame jame 934K Nov  6 18:02 thumb-2.png
+-rw-r--r-- 1 jame jame 1.8M Nov  6 18:01 thumb-raw-1.png
+-rw-r--r-- 1 jame jame 1.7M Nov  6 18:01 thumb-raw-2.png
+
+codex
+Created with built-in image_gen, Lanczos-cropped, and visually checked. Originals saved alongside; [prompts saved here](/home/jame/Work/kiln-mods/large-watering-can/art/generation-prompts.txt).
+
+- [header-1.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-1.png) — 1300×372
+- [header-2.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-2.png) — 1300×372
+- [header-3.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-3.png) — 1300×372
+- [thumb-1.png](/home/jame/Work/kiln-mods/large-watering-can/art/thumb-1.png) — 1280×720
+- [thumb-2.png](/home/jame/Work/kiln-mods/large-watering-can/art/thumb-2.png) — 1280×720
+hook: Stop
+hook: Stop
+hook: Stop Completed
+hook: Stop Failed
+tokens used
+72,917
+Created with built-in image_gen, Lanczos-cropped, and visually checked. Originals saved alongside; [prompts saved here](/home/jame/Work/kiln-mods/large-watering-can/art/generation-prompts.txt).
+
+- [header-1.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-1.png) — 1300×372
+- [header-2.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-2.png) — 1300×372
+- [header-3.png](/home/jame/Work/kiln-mods/large-watering-can/art/header-3.png) — 1300×372
+- [thumb-1.png](/home/jame/Work/kiln-mods/large-watering-can/art/thumb-1.png) — 1280×720
+- [thumb-2.png](/home/jame/Work/kiln-mods/large-watering-can/art/thumb-2.png) — 1280×720
+codex exit 0

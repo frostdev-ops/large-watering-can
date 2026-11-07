@@ -1,0 +1,47 @@
+[center][size=5][b][color=#FF6A1A]Large Watering Can[/color][/b][/size]
+[size=3][color=#D4D4D8]A watering can that holds ten times the water and fills four times as fast.[/color][/size]
+
+[size=2][b][color=#F9C74F]NEEDS KILN 0.2.0-dev.14+[/color]  [color=#71717A]◆[/color]  [color=#F9C74F]SERVER + HOST[/color]  [color=#71717A]◆[/color]  [color=#F9C74F]MIT[/color][/b][/size][/center]
+[line]
+[size=5][b][color=#FF6A1A]Description[/color][/b][/size]
+[size=3][color=#D4D4D8]The game's Watering Can holds 100 charges of water. The [b]Large Watering Can[/b] holds [b]1,000[/b], and fills and pours four times as fast. You craft it at the [b]Blacksmith[/b], next to the game's own can.[/color][/size]
+
+[list]
+[*][size=3][color=#D4D4D8][b]Capacity:[/b] 1,000 charges (the game's can: 100)[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Speed:[/b] fills and pours four times as fast. The game uses one rate for both, so watering is faster too[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Recipe:[/b] 10 Metal Scraps, 6 Charcoal, 2 Coal Powder at the Blacksmith (the game's can: 6, 4 and 1)[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]/watercan fill:[/b] fills every Large Watering Can you carry, once[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Auto-refill:[/b] [b]/watercan refill on[/b] keeps your cans full while you pour, until you turn it off or leave. Servers can turn it on for everyone who joins[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Server settings:[/b] capacity, speed, auto-refill for everyone, whether every player may use /watercan (admins only by default), and whether the game's own Watering Can, Water Pouch and Portable Water Pump fill faster too and get filled by /watercan (off by default)[/color][/size][/*]
+[/list]
+
+[quote][size=3][b][color=#F9C74F]Why not 1,000,000?[/color][/b]
+[color=#D4D4D8]The game sends each player a can's water as one 16-bit number, which tops out at 1,023 charges. A bigger can would work on the server, but your game would show it full until it was down to 1,023. So 1,023 is the most a can can hold and still show the right amount. Server owners can set anything from 1 to 1,023.[/color][/size][/quote]
+[line]
+[size=5][b][color=#FF6A1A]Installation instructions[/color][/b][/size]
+[size=3][color=#D4D4D8]This mod needs [url=https://www.nexusmods.com/enshrouded/mods/301][color=#F9C74F]Kiln[/color][/url] [b]0.2.0-dev.14 or later[/b]. Older Kiln versions refuse to load it.[/color][/size]
+
+[size=4][b][color=#F9C74F]Playing on your own, or hosting[/color][/b][/size]
+[list=1]
+[*][size=3][color=#D4D4D8]Open the Kiln Launcher's [b]Library[/b] page and drop in the zip from the Files tab.[/color][/size][/*]
+[*][size=3][color=#D4D4D8]Add it to your profile under [b]Profiles[/b], then press [b]Play[/b].[/color][/size][/*]
+[/list]
+
+
+[size=4][b][color=#F9C74F]Dedicated server[/color][/b][/size]
+[size=3][color=#D4D4D8]Unzip it into the server's [b]kiln/mods/[/b] folder and restart the server. The settings are in [b]kiln/config/large-watering-can.json[/b] and apply at the next start.[/color][/size]
+
+[size=4][b][color=#F9C74F]Joining a server that runs it[/color][/b][/size]
+[size=3][color=#D4D4D8]You need Kiln, but not this mod: the server sends your game the can. Servers that run it turn away players without Kiln.[/color][/size]
+[line]
+[quote][size=3][b][color=#F9C74F]Good to know[/color][/b]
+[/size]
+[list]
+[*][size=3][color=#D4D4D8][b]A new capacity[/b] applies to cans crafted after the change.[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Wells run dry.[/b] A well holds 75 to 500 charges, so one well may not fill a Large Watering Can: that is what /watercan fill and auto-refill are for.[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Auto-refill is per session.[/b] It ends when you leave; the server setting turns it on again when you join.[/color][/size][/*]
+[*][size=3][color=#D4D4D8][b]Removing the mod.[/b] Cans players still have stay in the save as placeholders and come back if you install it again. Kiln backs up your saves before a start with a changed mod list.[/color][/size][/*]
+[/list]
+[/quote]
+
+[size=2][color=#A1A1AA]Unofficial, and not affiliated with or endorsed by Keen Games.[/color][/size]

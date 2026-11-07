@@ -1,0 +1,38 @@
+Use the imagegen skill with the built-in image_gen tool to make art for a mod page on Nexus Mods. The attached image is the
+banner of the framework this mod belongs to (Kiln): use it for mood, painting style and palette only. Do not copy it.
+
+The mod: "Large Watering Can", for a dark-fantasy survival game. It adds an oversized watering can that holds ten times
+the water and fills and pours four times as fast. The page sits on a dark website.
+
+Subject: one large, original watering can: hand-hammered dark iron or old copper with brass bands and a long spout, sturdy
+and a little oversized, pouring a bright, sparkling stream of water onto lush garden crops in raised wooden beds. Dusk or
+night, warm lantern or ember glow, droplets catching the light, a little mist. Painterly, cinematic, atmospheric, high
+detail, mature and realistic, never cartoonish. Entirely original design: nothing from any existing game, including the
+game this mod is for.
+
+Palette: near-black warm browns (#0f0d0c to #2a2421), ember orange (#FF6A1A) and gold (#F9C74F) light, and the water in a
+soft clear blue (#8cbbe3) with white sparkle highlights. No other strong colours.
+
+Hard rules: no text, letters, numbers, runes, logos, watermarks, signatures, UI, borders, people, hands, characters or
+creatures. Original art only.
+
+Make two kinds of image:
+
+1. HEADER, shown at exactly 1300x372 (a very wide strip). Make 3 different variants, using the widest size the tool
+   offers. Composition is the most important part:
+   - everything that matters sits in a horizontal band through the middle (only about the middle 40 percent of a 3:2
+     image survives the crop);
+   - the can and its pouring stream in the RIGHT third, the water arcing down onto the crops;
+   - the LEFT 45 percent calm and dark: soft mist and a few faint glints only, no detail or bright spots. A title goes
+     there afterwards;
+   - edges fade softly to dark.
+   Copy each original into this folder as header-raw-1.png .. header-raw-3.png. Crop to the exact ratio around that band
+   and resize with ImageMagick (Lanczos, no stretching) to exactly 1300x372: header-1.png .. header-3.png.
+
+2. THUMBNAIL, shown on the site's mod tiles at 16:9, often small. Make 2 variants: the can pouring onto the crops as the
+   clear hero, large and readable at small size, centred slightly right, with calm darker space on the left third for a
+   short title. Copy the originals as thumb-raw-1.png, thumb-raw-2.png; crop and resize to exactly 1280x720:
+   thumb-1.png, thumb-2.png.
+
+View every result. Regenerate any with text, a watermark, people or hands, or a bright detail in the left part. Finish by
+listing the final files in one short line each. Do not edit anything outside this folder.

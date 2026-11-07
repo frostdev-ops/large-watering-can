@@ -1,0 +1,14 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.14">
+  <!-- Lab check of the Large Watering Can's commands on a dedicated server with no player: a spawned player character
+       runs /watercan fill and /watercan refill on|off, a test drains its cans. Not shipped; deploy it next to the mod.
+       Set "commandsForEveryone": true in kiln/config/large-watering-can.json first (the character is not an admin). -->
+  <PropertyGroup>
+    <KilnModId>large-watering-can-labtest</KilnModId>
+    <KilnModName>Large Watering Can lab test</KilnModName>
+    <Version>1.1.0</Version>
+    <Description>PASS/FAIL lines: /watercan fill, refill on and off, against a drain; two boots for a full can in a chest.</Description>
+    <KilnSide>server</KilnSide>
+    <KilnServices>Items;Chat;Spawn;World;Rules;Content</KilnServices>
+    <KilnGameIds>None</KilnGameIds>
+  </PropertyGroup>
+</Project>
