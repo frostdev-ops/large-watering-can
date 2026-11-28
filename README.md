@@ -75,3 +75,9 @@ dotnet build -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/
 same way, unzip both into a lab's `kiln/mods/`, set `"commandsForEveryone": true`, start the lab twice.
 
 Licence: MIT.
+
+## Support
+
+[![Support Kiln and our mods on Ko-fi](https://frostdev.io/kiln/support/ko-fi-banner.png)](https://ko-fi.com/frostdev_ops)
+
+Kiln and our mods are free. If they make your Enshrouded better, you can support us on [Ko-fi](https://ko-fi.com/frostdev_ops).
