@@ -35,10 +35,10 @@ There is also the time it takes. A can of 1,000,000 charges would need more than
   without Kiln.
 
 ## Install
-**Playing on your own or hosting:** in the Kiln Launcher, open **Library**, drop in `large-watering-can-1.1.0.zip`, add it
+**Playing on your own or hosting:** in the Kiln Launcher, open **Library**, drop in `large-watering-can-1.1.1.zip`, add it
 to your profile, and press **Play**.
 
-**Dedicated server:** unzip `large-watering-can-1.1.0.zip` into the server's `kiln/mods/` folder, so that you get
+**Dedicated server:** unzip `large-watering-can-1.1.1.zip` into the server's `kiln/mods/` folder, so that you get
 `kiln/mods/large-watering-can/kiln.mod.json`, and restart the server. Or use the launcher's server pages.
 
 ## Server settings

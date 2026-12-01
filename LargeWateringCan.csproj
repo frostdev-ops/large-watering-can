@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>large-watering-can</KilnModId>
     <KilnModName>Large Watering Can</KilnModName>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <Description>A watering can that holds 1,000 charges instead of 100 and fills four times as fast. Crafted at the Blacksmith. /watercan fill fills your cans once; auto-refill keeps them full while you pour. Capacity, speed, auto-refill and who may use /watercan are server settings.</Description>
     <!-- server and the player who hosts a world; joining players need Kiln, not this mod: the server sends them the can -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -23,5 +23,8 @@
     <!-- tests/LabTest is its own mod (a lab check of the commands), built separately -->
     <Compile Remove="tests/**" />
     <None Remove="tests/**" />
+    <!-- the mod's icon in the Kiln Launcher and Kiln's in-game menu (Kiln 0.2.0-dev.32.2 or newer; older Kiln ignores it):
+         this SDK does not copy a root mod-icon.png by itself -->
+    <None Include="mod-icon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
